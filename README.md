@@ -1,27 +1,28 @@
-# Mission Center setup
+# Mission Center setup: a Windows-style Task Manager for Linux and GNOME
 
-One script that turns [Mission Center](https://missioncenter.io) into a full task manager for a GNOME
-desktop: network speed per app, temperature charts, and live numbers in the top bar.
+One script that turns [Mission Center](https://missioncenter.io) into a full Linux system monitor:
+**network usage per app**, **CPU and GPU temperature charts**, and live CPU, RAM, GPU and network speed in
+the GNOME top bar.
 
-![Apps page with network speed per app](screenshots/apps.png)
+![Mission Center on Linux showing network usage per app, with CPU, memory, drive and GPU use](screenshots/mission-center-network-usage-per-app.png)
 
-This is a setup for the official Flatpak, not a modified version of the app.
+This sets up the official Mission Center Flatpak. It is not a modified version of the app.
 
-## What you get
+## Features
 
-- **Network speed per app**, next to CPU, memory, drive and GPU use. Click the column to sort by it.
-- **Temperature charts** for the CPU and GPU.
+- **Network speed per app and process**, next to CPU, memory, drive and GPU use. Click the column to sort by it.
+- **CPU temperature and GPU temperature charts**, which you can switch to power draw or clock speed.
 - **Opens at login** and is pinned to the dock.
-- **Top bar numbers** (optional, using [Vitals](https://github.com/corecoding/Vitals)): CPU, CPU temperature,
-  memory, memory temperature, GPU, GPU temperature, download and upload.
+- **System monitor in the GNOME top bar** (optional, using the [Vitals](https://github.com/corecoding/Vitals)
+  extension): CPU, CPU temperature, RAM, RAM temperature, GPU, GPU temperature, download and upload speed.
 
-![Top bar numbers](screenshots/top-bar.png)
+![GNOME top bar system monitor with CPU, RAM and GPU temperature and network speed](screenshots/gnome-top-bar-system-monitor-vitals.png)
 
-| GPU | CPU |
+| GPU usage and temperature | CPU usage and temperature |
 |---|---|
-| ![GPU page](screenshots/gpu.png) | ![CPU page](screenshots/cpu.png) |
+| ![Mission Center NVIDIA GPU usage, memory and temperature charts](screenshots/mission-center-nvidia-gpu-temperature-chart.png) | ![Mission Center CPU usage and temperature charts](screenshots/mission-center-cpu-temperature-chart.png) |
 
-![Memory page](screenshots/memory.png)
+![Mission Center memory and swap usage charts](screenshots/mission-center-memory-usage.png)
 
 ## Install
 
@@ -31,40 +32,60 @@ You need GNOME and Flatpak with Flathub, plus either Homebrew or `nethogs` from 
 git clone https://github.com/osamarehman/mission-center-setup.git
 cd mission-center-setup
 ./setup.sh            # Mission Center only
-./setup.sh --vitals   # with the top bar numbers
+./setup.sh --vitals   # with the GNOME top bar monitor
 ```
 
 It asks for your password once, then restarts Mission Center. With `--vitals`, GNOME also asks you to
 confirm installing the extension.
 
-## Change what a chart shows
+To undo it, run `./uninstall.sh`. That keeps Mission Center and Vitals installed.
 
-Right-click a chart:
+## Questions
+
+### Why does Mission Center not show network usage per app?
+
+It reads that from `nethogs`, which is not included in the Flatpak. Mission Center needs to find `nethogs` in
+your `PATH`, and `nethogs` needs permission to see network traffic. The script does both. To do it by hand,
+install `nethogs`, run this, then restart Mission Center:
+
+```bash
+sudo setcap cap_net_admin,cap_net_raw,cap_dac_read_search,cap_sys_ptrace+ep "$(command -v nethogs)"
+```
+
+### How do I show CPU or GPU temperature in Mission Center?
+
+Right-click a chart on the Performance page:
 
 - **CPU:** Change Bottom Graph To > Temperature, Power Draw or Clock Speed
 - **GPU:** Change Middle Graph To or Change Bottom Graph To > Temperature, Memory Usage, Power Draw,
   Clock Speeds or Encode/Decode
 
-![Chart menu](screenshots/chart-menu.png)
+![Mission Center right-click menu for changing a GPU chart to temperature](screenshots/mission-center-change-chart-menu.png)
+
+### Can it show RAM temperature?
 
 Mission Center has no memory temperature chart. The top bar shows it if your memory has a DDR5 sensor.
 
-## Why it needs your password
+### Why does it need my password?
 
-Mission Center gets network speed per app from `nethogs`, which has to see network traffic and which
-process it belongs to. The script puts a copy in `~/.local/bin` and gives that one file these
-capabilities, so nothing runs as root:
+To let `nethogs` see network traffic and which process it belongs to. The script puts a copy in `~/.local/bin`
+and gives that one file `cap_net_admin`, `cap_net_raw`, `cap_dac_read_search` and `cap_sys_ptrace`, so nothing
+runs as root. Any program running as you can then use that copy to see your network traffic. `./uninstall.sh`
+removes it.
 
-`cap_net_admin`, `cap_net_raw`, `cap_dac_read_search`, `cap_sys_ptrace`
+### Does it work on Fedora, Ubuntu, Arch or other Linux distributions?
 
-Any program running as you can then use that copy to see your network traffic. `./uninstall.sh` removes it.
-
-## Tested on
-
-Bazzite (Fedora 45), GNOME 51, Mission Center 1.2.0, nethogs 0.9.0, Vitals 86, AMD Ryzen CPU and NVIDIA GPU.
-Intel CPU temperature in the top bar is untested. Top bar GPU numbers are only set up for NVIDIA.
+It is tested on Bazzite (Fedora 45) with GNOME 51, Mission Center 1.2.0, nethogs 0.9.0, Vitals 86, an AMD Ryzen
+CPU and an NVIDIA GPU. It uses nothing specific to Bazzite, so other distributions with GNOME and Flatpak should
+work, but they are untested. So is Intel CPU temperature in the top bar. Top bar GPU numbers are only set up
+for NVIDIA.
 
 ## Credits
 
 [Mission Center](https://gitlab.com/mission-center-devs/mission-center),
 [Vitals](https://github.com/corecoding/Vitals) and [nethogs](https://github.com/raboof/nethogs) do the work.
+This project is not affiliated with them.
+
+## License
+
+[MIT](LICENSE). This covers the scripts and documentation here. Mission Center, Vitals and nethogs have their own licenses.

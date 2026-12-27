@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Sets up Mission Center with network speed per app, temperature charts and start at login.
+# Mission Center setup for Linux: network usage per app, CPU and GPU temperature charts, start at login.
 # Usage: ./setup.sh [--vitals]    --vitals also adds live numbers to the GNOME top bar
 set -euo pipefail
 

@@ -2,9 +2,11 @@
 
 One script that turns [Mission Center](https://missioncenter.io) into a full Linux system monitor:
 **network usage per app**, **CPU and GPU temperature charts**, and live CPU, RAM, GPU and network speed in
+**Website:** https://osamarehman.github.io/mission-center-setup/
+
 the GNOME top bar.
 
-![Mission Center on Linux showing network usage per app, with CPU, memory, drive and GPU use](screenshots/mission-center-network-usage-per-app.png)
+![Mission Center on Linux showing network usage per app, with CPU, memory, drive and GPU use](docs/screenshots/mission-center-network-usage-per-app.png)
 
 This sets up the official Mission Center Flatpak. It is not a modified version of the app.
 
@@ -16,13 +18,13 @@ This sets up the official Mission Center Flatpak. It is not a modified version o
 - **System monitor in the GNOME top bar** (optional, using the [Vitals](https://github.com/corecoding/Vitals)
   extension): CPU, CPU temperature, RAM, RAM temperature, GPU, GPU temperature, download and upload speed.
 
-![GNOME top bar system monitor with CPU, RAM and GPU temperature and network speed](screenshots/gnome-top-bar-system-monitor-vitals.png)
+![GNOME top bar system monitor with CPU, RAM and GPU temperature and network speed](docs/screenshots/gnome-top-bar-system-monitor-vitals.png)
 
 | GPU usage and temperature | CPU usage and temperature |
 |---|---|
-| ![Mission Center NVIDIA GPU usage, memory and temperature charts](screenshots/mission-center-nvidia-gpu-temperature-chart.png) | ![Mission Center CPU usage and temperature charts](screenshots/mission-center-cpu-temperature-chart.png) |
+| ![Mission Center NVIDIA GPU usage, memory and temperature charts](docs/screenshots/mission-center-nvidia-gpu-temperature-chart.png) | ![Mission Center CPU usage and temperature charts](docs/screenshots/mission-center-cpu-temperature-chart.png) |
 
-![Mission Center memory and swap usage charts](screenshots/mission-center-memory-usage.png)
+![Mission Center memory and swap usage charts](docs/screenshots/mission-center-memory-usage.png)
 
 ## Install
 
@@ -60,7 +62,7 @@ Right-click a chart on the Performance page:
 - **GPU:** Change Middle Graph To or Change Bottom Graph To > Temperature, Memory Usage, Power Draw,
   Clock Speeds or Encode/Decode
 
-![Mission Center right-click menu for changing a GPU chart to temperature](screenshots/mission-center-change-chart-menu.png)
+![Mission Center right-click menu for changing a GPU chart to temperature](docs/screenshots/mission-center-change-chart-menu.png)
 
 ### Can it show RAM temperature?
 

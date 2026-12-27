@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mission Center: network usage per app on Linux</title>
+<meta name="description" content="Turn on network usage per app in Mission Center on Linux, add CPU and GPU temperature charts, and put a system monitor in the GNOME top bar with one script.">
+<link rel="canonical" href="https://osamarehman.github.io/mission-center-setup/">
+<meta name="color-scheme" content="dark light">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Mission Center: network usage per app on Linux">
+<meta property="og:description" content="One script sets up Mission Center with network speed per app, CPU and GPU temperature charts and live numbers in the GNOME top bar.">
+<meta property="og:url" content="https://osamarehman.github.io/mission-center-setup/">
+<meta property="og:image" content="https://osamarehman.github.io/mission-center-setup/social.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Mission Center GPU page with usage, memory and temperature charts">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23171a19'/%3E%3Cpath d='M5 21h5l4-12 5 15 3-8h5' fill='none' stroke='%23f2c14e' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"mission-center-setup","description":"Script that sets up Mission Center on Linux with network usage per app, CPU and GPU temperature charts and a GNOME top bar system monitor.","url":"https://osamarehman.github.io/mission-center-setup/","codeRepository":"https://github.com/osamarehman/mission-center-setup","programmingLanguage":"Bash","runtimePlatform":"Linux, GNOME","license":"https://opensource.org/license/mit","author":{"@type":"Person","name":"Usama Rehman","url":"https://github.com/osamarehman"}}
+</script>
+<style>
+@font-face{font-family:Schibsted;src:url(fonts/schibsted-grotesk.woff2) format("woff2");font-weight:400 900;font-display:swap}
+@font-face{font-family:JetBrains;src:url(fonts/jetbrains-mono.woff2) format("woff2");font-weight:100 800;font-display:swap}
+:root{--bg:#141716;--panel:#1d2120;--line:#353b39;--text:#eceeea;--soft:#aeb6b1;--accent:#f2c14e;--on-accent:#1b1606;--r:8px}
+@media (prefers-color-scheme:light){:root{--bg:#f6f6f1;--panel:#e9eae3;--line:#c9ccc2;--text:#1a1e1c;--soft:#4d5652;--accent:#7a5200;--on-accent:#fff}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:400 1.0625rem/1.6 Schibsted,system-ui,sans-serif}
+a{color:var(--accent);text-underline-offset:.2em}
+a:focus-visible,button:focus-visible,pre:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.wrap{width:min(1160px,100% - 2.5rem);margin-inline:auto}
+header{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;padding:1.25rem 0;font-size:1rem}
+header a,footer a{display:inline-block;padding:.25rem 0}
+.name{font-weight:700;color:var(--text);text-decoration:none}
+h1,h2,h3{line-height:1.12;text-wrap:balance;margin:0}
+h1{font-size:clamp(2.2rem,5.4vw,4rem);font-weight:800;letter-spacing:-.03em;max-width:17ch}
+h2{font-size:clamp(1.6rem,3vw,2.25rem);font-weight:750;letter-spacing:-.02em}
+h3{font-size:1.2rem;font-weight:700}
+p{margin:.9rem 0 0;max-width:64ch}
+.hero{padding:clamp(2rem,6vw,4.5rem) 0 2.5rem}
+.hero p{font-size:1.2rem;color:var(--soft);max-width:54ch}
+.actions{display:flex;flex-wrap:wrap;gap:.75rem 1.5rem;align-items:center;margin-top:1.75rem}
+.button{background:var(--accent);color:var(--on-accent);font-weight:700;text-decoration:none;padding:.75rem 1.2rem;border-radius:var(--r)}
+img{display:block;max-width:100%;height:auto;border-radius:var(--r)}
+figure{margin:0}
+figcaption{color:var(--soft);font-size:1rem;margin-top:.7rem;max-width:60ch}
+section{padding:clamp(2.5rem,6vw,5rem) 0 0}
+.split{display:grid;grid-template-columns:minmax(0,1fr);gap:2rem}
+.stack{display:grid;gap:2rem}
+.bar{background:#000;border-radius:var(--r);padding:.75rem;overflow-x:auto;margin-top:1.5rem}
+.bar img{border-radius:0;max-width:none}
+code,pre{font-family:JetBrains,ui-monospace,monospace;font-size:.92em}
+:not(pre)>code{background:var(--panel);padding:.12em .35em;border-radius:4px;overflow-wrap:anywhere}
+.code{position:relative;margin-top:1.25rem}
+pre{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:1rem;overflow-x:auto;line-height:1.7}
+.code button{margin-top:.6rem;min-height:44px;font:600 1rem Schibsted,system-ui,sans-serif;color:var(--text);background:none;border:1px solid var(--line);border-radius:var(--r);padding:.5rem 1rem;cursor:pointer}
+.code button:hover{border-color:var(--accent)}
+ul,ol{margin:1rem 0 0;padding-left:1.2rem;max-width:64ch}
+li+li{margin-top:.45rem}
+.qa{border-top:1px solid var(--line);padding:1.75rem 0}
+.qa:first-of-type{margin-top:1.75rem}
+footer{border-top:1px solid var(--line);margin-top:4rem;padding:1.75rem 0 3rem;color:var(--soft);font-size:1rem}
+@media (min-width:900px){
+.split{grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:3rem;align-items:start}
+.split.flip{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
+.sticky{position:sticky;top:2rem}
+.qa{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:3rem}
+.qa div>:first-child{margin-top:0}
+}
+</style>
+</head>
+<body>
+<header class="wrap">
+<a class="name" href="https://github.com/osamarehman/mission-center-setup">mission-center-setup</a>
+<nav aria-label="Page"><a href="#install">Install</a> &nbsp; <a href="#questions">Questions</a> &nbsp; <a href="https://github.com/osamarehman/mission-center-setup">GitHub</a></nav>
+</header>
+<main class="wrap">
+<div class="hero">
+<h1>See which app is using your network on Linux</h1>
+<p>Mission Center can show network usage per app, but a fresh install leaves it off. This script turns it on, adds CPU and GPU temperature charts, and opens it when you log in.</p>
+<div class="actions"><a class="button" href="#install">Install it</a><a href="https://github.com/osamarehman/mission-center-setup/blob/main/setup.sh">Read the script first</a></div>
+</div>
+<figure>
+<img src="screenshots/mission-center-network-usage-per-app.png" width="1280" height="400" fetchpriority="high" alt="Mission Center Apps page on Linux with a Network column showing the speed of each app">
+<figcaption>The Apps page after setup. Click the Network column to put the busiest app on top.</figcaption>
+</figure>
+
+<section>
+<div class="split">
+<div class="sticky">
+<h2>CPU and GPU temperature charts</h2>
+<p>The CPU page shows usage with temperature under it. The GPU page shows usage, video memory and temperature.</p>
+<p>Right-click any chart to change it. You can pick temperature, power draw or clock speed for both, and memory usage or video encode and decode for the GPU.</p>
+</div>
+<div class="stack">
+<img src="screenshots/mission-center-change-chart-menu.png" width="1280" height="880" loading="lazy" alt="Mission Center GPU page for an NVIDIA GeForce RTX 5060 Ti with usage, memory and temperature charts and the right-click chart menu open">
+<img src="screenshots/mission-center-cpu-temperature-chart.png" width="1280" height="880" loading="lazy" alt="Mission Center CPU page for an AMD Ryzen 7 9800X3D with usage and temperature charts">
+</div>
+</div>
+</section>
+
+<section>
+<h2>A system monitor in the GNOME top bar</h2>
+<p>Add <code>--vitals</code> and the script also sets up the Vitals extension. You get CPU, CPU temperature, RAM, RAM temperature, GPU, GPU temperature, download and upload speed, always on screen.</p>
+<div class="bar"><img src="screenshots/gnome-top-bar-system-monitor-vitals.png" width="560" height="32" loading="lazy" alt="GNOME top bar showing CPU, RAM and GPU usage with temperatures, download speed and upload speed"></div>
+</section>
+
+<section id="install">
+<div class="split flip">
+<div>
+<h2>Install</h2>
+<div class="code"><pre tabindex="0"><code>git clone https://github.com/osamarehman/mission-center-setup.git
+cd mission-center-setup
+./setup.sh --vitals</code></pre><button type="button" hidden>Copy commands</button></div>
+<p>Leave out <code>--vitals</code> if you don't want the top bar numbers. To undo the setup, run <code>./uninstall.sh</code>.</p>
+</div>
+<div>
+<h3>You need</h3>
+<ul>
+<li>GNOME</li>
+<li>Flatpak with Flathub</li>
+<li>Homebrew, or <code>nethogs</code> from your package manager</li>
+</ul>
+<p>It asks for your password once. With <code>--vitals</code>, GNOME also asks you to confirm the extension.</p>
+</div>
+</div>
+</section>
+
+<section id="questions">
+<h2>Questions</h2>
+<div class="qa"><h3>Why is Mission Center not showing network usage per app?</h3><div>
+<p>Mission Center gets those numbers from a separate tool called <code>nethogs</code>, which the Flatpak does not include. If it is missing or has no permission to see network traffic, there are no speeds to show.</p>
+<p>To fix it by hand, install <code>nethogs</code>, run this, then restart Mission Center:</p>
+<div class="code"><pre tabindex="0"><code>sudo setcap cap_net_admin,cap_net_raw,cap_dac_read_search,cap_sys_ptrace+ep "$(command -v nethogs)"</code></pre><button type="button" hidden>Copy command</button></div>
+</div></div>
+<div class="qa"><h3>It worked, then the network numbers stopped. What happened?</h3><div>
+<p>A package update probably replaced <code>nethogs</code>, and the new file does not keep the permission. Run the command above again. The script avoids this by keeping its own copy in <code>~/.local/bin</code>.</p>
+<p>To check the permission, run <code>getcap "$(command -v nethogs)"</code>. If it prints nothing, the permission is gone.</p>
+</div></div>
+<div class="qa"><h3>How do I see CPU or GPU temperature in Mission Center?</h3><div>
+<p>Open the Performance page and right-click a chart. For the CPU, choose Change Bottom Graph To, then Temperature. For the GPU, you can change the middle or the bottom graph.</p>
+</div></div>
+<div class="qa"><h3>Can I see RAM temperature?</h3><div>
+<p>Mission Center has no chart for it. The top bar shows it if your memory has a DDR5 temperature sensor.</p>
+</div></div>
+<div class="qa"><h3>Is this like Task Manager on Windows?</h3><div>
+<p>It is close. You get running apps with CPU, memory, drive, network and GPU use, performance charts, and a list of services. You can also stop an app from the same window.</p>
+</div></div>
+<div class="qa"><h3>Is it safe to give nethogs these permissions?</h3><div>
+<p>Nothing runs as root, but there is a trade-off. Any program running as you can use that copy of <code>nethogs</code> to see your network traffic. Running <code>./uninstall.sh</code> removes it.</p>
+</div></div>
+<div class="qa"><h3>Does it work on Fedora, Ubuntu or Arch?</h3><div>
+<p>I tested it on Bazzite, which is based on Fedora 45, with GNOME 51, an AMD Ryzen CPU and an NVIDIA GPU. Nothing in it is specific to Bazzite, so other distributions with GNOME and Flatpak should work, but I haven't tested them. GPU numbers in the top bar are only set up for NVIDIA.</p>
+<p>If something breaks on yours, <a href="https://github.com/osamarehman/mission-center-setup/issues">open an issue</a>.</p>
+</div></div>
+</section>
+</main>
+<footer class="wrap">
+<p>Made by <a href="https://github.com/osamarehman">Usama Rehman</a>. The scripts are free to use under the <a href="https://github.com/osamarehman/mission-center-setup/blob/main/LICENSE">MIT license</a>.</p>
+<p><a href="https://missioncenter.io">Mission Center</a>, <a href="https://github.com/corecoding/Vitals">Vitals</a> and <a href="https://github.com/raboof/nethogs">nethogs</a> are separate projects by other people. This page is not affiliated with them.</p>
+</footer>
+<script>
+if(navigator.clipboard)document.querySelectorAll('.code button').forEach(function(b){var t=b.textContent;b.hidden=false;b.setAttribute('aria-live','polite');b.onclick=function(){navigator.clipboard.writeText(b.previousElementSibling.textContent).then(function(){b.textContent='Copied'},function(){b.textContent='Select the text to copy it'});setTimeout(function(){b.textContent=t},2000)}});
+</script>
+</body>
+</html>

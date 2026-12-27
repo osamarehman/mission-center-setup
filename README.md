@@ -2,9 +2,9 @@
 
 One script that turns [Mission Center](https://missioncenter.io) into a full Linux system monitor:
 **network usage per app**, **CPU and GPU temperature charts**, and live CPU, RAM, GPU and network speed in
-**Website:** https://osamarehman.github.io/mission-center-setup/
-
 the GNOME top bar.
+
+**Website:** https://osamarehman.github.io/mission-center-setup/
 
 ![Mission Center on Linux showing network usage per app, with CPU, memory, drive and GPU use](docs/screenshots/mission-center-network-usage-per-app.png)
 

@@ -88,6 +88,10 @@ for NVIDIA.
 [Vitals](https://github.com/corecoding/Vitals) and [nethogs](https://github.com/raboof/nethogs) do the work.
 This project is not affiliated with them.
 
+## Who built this
+
+I'm Usama Rehman, an independent systems and AI engineer. I build custom CRMs, AI phone agents and coded automations, deploy each one on its own server and stay on to run it. If you need a system built for your business, [start a project](https://www.usamarehman.dev/#contact).
+
 ## License
 
 [MIT](LICENSE). This covers the scripts and documentation here. Mission Center, Vitals and nethogs have their own licenses.
